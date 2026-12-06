@@ -29,3 +29,7 @@ PAUSE_NUIT_FIN = "6"
 ALERTER_DEVOIRS = "oui"
 RECAP_JOUR = "0"
 RECAP_HEURE = "18"
+# Plan de la RME envoyé chaque soir (heure de Paris).
+PLAN_RME = "oui"
+RME_HEURE_PLAN = "19"
+RME_HEURE_SEANCE = "20"

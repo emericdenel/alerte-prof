@@ -6,6 +6,7 @@ const {
 const { seConnecter } = require("./connexion");
 const { emploiDuTemps } = require("./ecoledirecte");
 const { verifierDevoirs } = require("./devoirs");
+const { verifierPlanRME } = require("./rme");
 
 chargerEnv();
 const MINUTES = Math.max(10, Number(process.env.INTERVALLE_MINUTES || 15)); // jamais moins de 10 min
@@ -16,6 +17,9 @@ const PAUSE_FIN = Number(process.env.PAUSE_NUIT_FIN || 6);
 const AVEC_DEVOIRS = (process.env.ALERTER_DEVOIRS || "oui").toLowerCase() === "oui";
 const RECAP_JOUR = Number(process.env.RECAP_JOUR || 0);    // 0 = dimanche … 6 = samedi
 const RECAP_HEURE = Number(process.env.RECAP_HEURE || 18);
+const PLAN_RME = (process.env.PLAN_RME || "oui").toLowerCase() === "oui";
+const RME_HEURE_PLAN = Number(process.env.RME_HEURE_PLAN || 19);    // heure d'envoi du plan
+const RME_HEURE_SEANCE = Number(process.env.RME_HEURE_SEANCE || 20); // heure de la RME
 
 let ED = null;
 let erreursDeSuite = 0;
@@ -89,6 +93,19 @@ async function verifier(premiere = false) {
         if (erreursDevoirs === 3) {
           await envoyerTelegram(`⚠️ Je n'arrive plus à lire tes devoirs sur École Directe.\n${err.message}`).catch(() => {});
         }
+      }
+    }
+
+    // Plan de la RME du soir : à part, pour qu'une panne n'empêche pas le reste.
+    if (PLAN_RME) {
+      try {
+        const r = await verifierPlanRME(ED, etat, {
+          maintenant: new Date(), cours, envoyer: envoyerTelegram, enregistrer: (e) => ecrireJSON(FICHIER_ETAT, e),
+          heure: RME_HEURE_PLAN, heureSeance: RME_HEURE_SEANCE,
+        });
+        if (r.envoye) journal(`Plan de la RME envoyé (${r.type}).`);
+      } catch (err) {
+        journal("Plan de la RME : échec :", err && err.message);
       }
     }
 

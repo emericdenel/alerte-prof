@@ -6,6 +6,7 @@
 import ed from "./ecoledirecte.js";
 import d from "./detection.js";
 import dv from "./devoirs.js";
+import rme from "./rme.js";
 
 const CLE_ETAT = "etat";
 
@@ -74,6 +75,19 @@ async function verifier(env) {
         if (etat.erreursDevoirs === 3) {
           await telegram(`⚠️ Je n'arrive plus à lire tes devoirs sur École Directe.\n${err.message}`).catch(() => {});
         }
+      }
+    }
+
+    // Plan de la RME du soir.
+    if ((env.PLAN_RME || "oui").toLowerCase() === "oui") {
+      try {
+        const r = await rme.verifierPlanRME(session, etat, {
+          maintenant, cours, envoyer: telegram, enregistrer,
+          heure: Number(env.RME_HEURE_PLAN || 19), heureSeance: Number(env.RME_HEURE_SEANCE || 20),
+        });
+        if (r.envoye) console.log(`Plan de la RME envoyé (${r.type}).`);
+      } catch (err) {
+        console.log("Plan de la RME : échec :", err.message);
       }
     }
 

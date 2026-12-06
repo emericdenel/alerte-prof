@@ -7,9 +7,10 @@
   "private": true,
   "scripts": {
     "configurer": "node configurer.js",
-    "test": "node test-detection.js",
+    "test": "node test-detection.js && node test-devoirs.js && node test-rme.js",
     "telegram": "node test-telegram.js",
-    "start": "node surveiller.js"
+    "start": "node surveiller.js",
+    "plan-rme": "node plan-rme.js"
   },
   "engines": {
     "node": ">=18"

@@ -2,7 +2,7 @@
 
 Un programme qui surveille mon emploi du temps École Directe et m'envoie un message Telegram quand un cours est annulé, remplacé par une autre matière, retiré de l'emploi du temps ou (en option) modifié.
 
-Il suit aussi mon **cahier de texte** : un message dès qu'un nouveau devoir ou un contrôle est ajouté, et chaque dimanche à 18 h la liste des devoirs des 7 jours suivants.
+Il suit aussi mon **cahier de texte** : un message dès qu'un nouveau devoir ou un contrôle est ajouté, chaque dimanche à 18 h la liste des devoirs des 7 jours suivants, et chaque soir à 19 h le plan de ma RME de 20 h (quoi réviser d'après mes contrôles et devoirs).
 
 Il parle à École Directe avec un petit client écrit pour le projet (`ecoledirecte.js`). Ce client n'est **pas officiel** : il reproduit les étapes de la bibliothèque Python [ecoledirecte](https://pypi.org/project/ecoledirecte/) et de la [documentation communautaire](https://github.com/EduWireApps/ecoledirecte-api-docs). Il peut cesser de marcher si École Directe change quelque chose.
 
@@ -157,6 +157,24 @@ Pour vérifier que Cloudflare peut joindre École Directe avant tout (avec un co
 
 Le texte d'un devoir demande une requête de plus par jour concerné, seulement quand il y a un nouveau devoir ou un récap à envoyer. Pour voir ce que renvoie École Directe : `node voir-devoirs.js`. Tests : `node test-devoirs.js`.
 
+## Le plan de la RME (chaque soir avant 20 h)
+
+Chaque soir à 19 h (entre 19 h et 19 h 15 avec une vérification toutes les 15 min), le programme envoie `🎯 Ta RME de 20 h` : quoi réviser pendant ma routine de 25 minutes et comment.
+
+**Quoi réviser** (ordre de priorité, choisi pour ce projet) :
+1. un **contrôle** dans les 7 prochains jours : le plus proche, avec le texte du cahier de texte ;
+2. sinon un **devoir pas coché « fait »** pour les 3 prochains jours ;
+3. sinon un **cours vu aujourd'hui** (d'après l'emploi du temps, cours annulés exclus) ;
+4. sinon le chapitre où je me sens le moins sûr.
+
+Les autres contrôles de la semaine et les devoirs à faire sont rappelés en bas du message.
+
+**Comment** : les techniques de la [vidéo Learnivore](https://www.youtube.com/watch?v=cbVr9CnnR7c) (25:04 à 26:00) : feuille blanche, cours fermé (comprendre), flashcards (savoir par cœur), exercice type sans lire la correction en expliquant chaque étape (savoir-faire).
+
+Pour voir le plan tout de suite : `node plan-rme.js` (ajoute `--envoyer` pour le recevoir sur Telegram). Tests : `node test-rme.js`.
+
+Réglages : `PLAN_RME` (`non` pour l'arrêter), `RME_HEURE_PLAN` (19), `RME_HEURE_SEANCE` (20).
+
 ## Problèmes fréquents
 
 | Message | Cause probable | Que faire |
@@ -181,6 +199,8 @@ Le texte d'un devoir demande une requête de plus par jour concerné, seulement 
 | `PAUSE_NUIT_DEBUT` / `PAUSE_NUIT_FIN` | Heures sans vérification | 0 / 6 |
 | `ALERTER_DEVOIRS` | `non` pour ne plus suivre les devoirs | oui |
 | `RECAP_JOUR` / `RECAP_HEURE` | Jour (0 = dimanche … 6 = samedi) et heure du récap des devoirs de la semaine | 0 / 18 |
+| `PLAN_RME` | `non` pour ne plus recevoir le plan de la RME | oui |
+| `RME_HEURE_PLAN` / `RME_HEURE_SEANCE` | Heure d'envoi du plan et heure de la RME (le plan part entre les deux, une fois par jour) | 19 / 20 |
 
 Sur Cloudflare, ces réglages sont dans la section `[vars]` de `wrangler.toml` (un `git push` les applique).
 
@@ -203,6 +223,9 @@ Sur Cloudflare, ces réglages sont dans la section `[vars]` de `wrangler.toml` (
 | `test-detection.js` | Teste la détection avec de faux cours |
 | `detection.js` | Détection des changements et texte des alertes (partagé PC / Cloudflare) |
 | `devoirs.js` | Devoirs : nouveaux devoirs, récap de la semaine, texte des messages (partagé PC / Cloudflare) |
+| `rme.js` | Plan de la RME du soir : choix du sujet et texte du message (partagé PC / Cloudflare) |
+| `plan-rme.js` | Affiche (ou envoie) le plan de la RME de ce soir |
+| `test-rme.js` | Teste le plan de la RME avec un faux École Directe |
 | `voir-devoirs.js` | Affiche les devoirs bruts pour vérifier les champs |
 | `test-devoirs.js` | Teste les devoirs avec un faux École Directe |
 | `lib.js` | Fonctions pour le PC : `.env`, fichiers JSON, journal |
