@@ -9,8 +9,9 @@ workers_dev = false
 
 # Toutes les 15 minutes (heure UTC). La pause de nuit (heure de Paris) est gérée dans worker.js.
 [triggers]
-# Désactivé le 2026-11-23 : École Directe refuse les accès par relais. Pour réactiver : ["*/15 * * * *"]
-crons = []
+# Désactivé le 2026-11-23 (École Directe refusait les accès depuis Cloudflare), réactivé le 2026-12-06
+# pour tester à nouveau. Pour désactiver : crons = []
+crons = ["*/15 * * * *"]
 
 # Stockage de l'état (cours vus, alertes déjà envoyées). L'identifiant n'est pas un secret.
 [[kv_namespaces]]
