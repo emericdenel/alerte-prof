@@ -2,7 +2,8 @@
 // Utilisation : node plan-rme.js            (affiche seulement)
 //               node plan-rme.js --envoyer  (l'envoie aussi sur Telegram)
 // Utile pour tester, ou pour l'envoyer avec le Planificateur de tâches sans faire tourner surveiller.js.
-const { chargerEnv, envoyerTelegram, formatJour } = require("./lib");
+const path = require("path");
+const { chargerEnv, envoyerTelegram, formatJour, lireJSON } = require("./lib");
 const { seConnecter } = require("./connexion");
 const { emploiDuTemps } = require("./ecoledirecte");
 const rme = require("./rme");
@@ -19,7 +20,7 @@ async function main() {
   const etat = {};
   await rme.verifierPlanRME(ED, etat, {
     maintenant: new Date(`${aujourdHui}T${String(heureSeance).padStart(2, "0")}:00:00`),
-    cours, heure: 0, heureSeance,
+    cours, heure: 0, heureSeance, examens: lireJSON(path.join(__dirname, "examens.json"), []),
     envoyer: async (texte) => {
       console.log(texte);
       if (envoyer) {

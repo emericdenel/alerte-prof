@@ -101,6 +101,7 @@ async function verifier(premiere = false) {
       try {
         const r = await verifierPlanRME(ED, etat, {
           maintenant: new Date(), cours, envoyer: envoyerTelegram, enregistrer: (e) => ecrireJSON(FICHIER_ETAT, e),
+          examens: lireJSON(require("path").join(__dirname, "examens.json"), []),
           heure: RME_HEURE_PLAN, heureSeance: RME_HEURE_SEANCE,
         });
         if (r.envoye) journal(`Plan de la RME envoyé (${r.type}).`);

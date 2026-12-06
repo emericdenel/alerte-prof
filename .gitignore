@@ -2,6 +2,8 @@
 .env
 session.json
 etat.json
+# Mes examens (dates personnelles) : modèle dans examens.example.json
+examens.json
 
 # Notes privées pour Claude Code (contiennent des infos sur mon lycée)
 CLAUDE.md

@@ -162,12 +162,14 @@ Le texte d'un devoir demande une requête de plus par jour concerné, seulement 
 Chaque soir à 19 h (entre 19 h et 19 h 15 avec une vérification toutes les 15 min), le programme envoie `🎯 Ta RME de 20 h` : quoi réviser pendant ma routine de 25 minutes et comment.
 
 **Quoi réviser** (ordre de priorité, choisi pour ce projet) :
-1. un **contrôle** dans les 7 prochains jours : le plus proche, avec le texte du cahier de texte ;
+1. un **examen** de `examens.json` dans les 14 prochains jours ou un **contrôle** dans les 7 prochains jours : le plus proche ;
 2. sinon un **devoir pas coché « fait »** pour les 3 prochains jours ;
 3. sinon un **cours vu aujourd'hui** (d'après l'emploi du temps, cours annulés exclus) ;
 4. sinon le chapitre où je me sens le moins sûr.
 
 Les autres contrôles de la semaine et les devoirs à faire sont rappelés en bas du message.
+
+**Examens absents du cahier de texte** (bac blanc, examens de fin de trimestre…) : copie `examens.example.json` en `examens.json` et note-les (`date` AAAA-MM-JJ, `matiere`, `horaire` et `programme` facultatifs). Ils passent en priorité 1 dès 14 jours avant, comme un contrôle. `examens.json` n'est pas envoyé sur GitHub.
 
 **Comment** : les techniques de la [vidéo Learnivore](https://www.youtube.com/watch?v=cbVr9CnnR7c) (25:04 à 26:00) : feuille blanche, cours fermé (comprendre), flashcards (savoir par cœur), exercice type sans lire la correction en expliquant chaque étape (savoir-faire).
 

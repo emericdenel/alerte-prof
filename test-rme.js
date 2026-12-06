@@ -100,6 +100,29 @@ async function main() {
   console.log("--------------------------");
   console.log(rme.textePlan(rme.choisirSujet([], cours, maintenant), new Map(), maintenant));
 
+  // 9. Examens notés à la main : priorité dès 14 jours avant, le plus proche d'abord.
+  const examens = [
+    { date: "2026-12-16", matiere: "Maths", horaire: "8h-12h" },
+    { date: "2026-12-09", matiere: "Philosophie", horaire: "après-midi", programme: "Fiche de révision philo" },
+    { date: "2026-12-25", matiere: "Trop loin" },
+    { date: "pas une date", matiere: "Ignoré" },
+  ];
+  s = rme.choisirSujet(devoirs, cours, maintenant, examens);
+  assert.strictEqual(s.type, "controle");
+  assert.strictEqual(s.devoir.matiere, "Philosophie");
+  assert.deepStrictEqual(s.autres.map((d) => d.matiere), ["MATHEMATIQUES", "PHYSIQUE-CHIMIE", "Maths"]);
+  const t = rme.textePlan(s, new Map(), maintenant);
+  assert.ok(t.includes("examen de Philosophie, mercredi 9/12, dans 2 jours (après-midi) : Fiche de révision philo"));
+  assert.ok(t.includes("• 📝 Maths (examen), mercredi 16/12, dans 9 jours (8h-12h)"));
+  assert.ok(!t.includes("Trop loin") && !t.includes("Ignoré"));
+  // Le jour de l'examen, il n'est plus proposé (la RME prépare les jours suivants).
+  assert.strictEqual(rme.choisirSujet([], [], new Date("2026-12-09T19:00:00"), examens).devoir.matiere, "Maths");
+  // Pas de requête de détail pour un examen.
+  demandes.length = 0;
+  await rme.verifierPlanRME({}, {}, { ...opts, examens });
+  assert.ok(!demandes.includes("2026-12-09"));
+  console.log("--------------------------\n" + t);
+
   console.log("\nTous les tests du plan de la RME passent.");
 }
 
